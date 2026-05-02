@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Add Medical Record - Serenity Care{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 800px;">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: var(--dark-blue);">Update Medical Record</h2>
+    <div style="background: var(--calm-blue); padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem;">
+        <p><strong>Patient:</strong> {{ patient.get_full_name }}</p>
+        <p><strong>Category:</strong> {{ patient.patient_profile.category }}</p>
+        <p><strong>Place:</strong> {{ patient.patient_profile.place }}</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Diagnosis</label>
+            {{ form.diagnosis }}
+            <small style="color: #666;">Enter the main diagnosis or reason for the visit.</small>
+        </div>
+        <div class="form-group">
+            <label>Medicines & Instructions</label>
+            {{ form.notes }}
+            <small style="color: #666;">Provide detailed instructions for treatment and medication.</small>
+        </div>
+        <button type="submit" class="btn-submit">Save Record & Update History</button>
+    </form>
+    <div style="text-align: center; margin-top: 1.5rem;">
+        <a href="{% url 'doctor_dashboard' %}" style="color: #666;">Cancel</a>
+    </div>
+</div>
+
+<style>
+    .form-group textarea {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px solid #eee;
+        background: #fafafa;
+        font-size: 1rem;
+        transition: 0.3s;
+    }
+    .form-group textarea:focus {
+        border-color: var(--dark-blue);
+        outline: none;
+        background: #fff;
+    }
+</style>
+{% endblock %}

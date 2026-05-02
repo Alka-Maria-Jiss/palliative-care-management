@@ -1,0 +1,74 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Edit Profile - Serenity Care{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <a href="{% url 'admin_dashboard' %}" style="color: var(--dark-blue); text-decoration: none; font-size: 1.3rem;">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h2 style="color: var(--dark-blue); margin: 0;">Edit My Profile</h2>
+        </div>
+        <a href="{% url 'admin_change_password' %}" class="btn-register" style="text-decoration: none; font-size: 0.9rem; padding: 0.5rem 1rem;">
+            <i class="fas fa-key" style="margin-right: 0.3rem;"></i> Change Password
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: 1.5rem; color: var(--dark-blue);">
+                <i class="fas fa-user-shield" style="margin-right: 0.5rem;"></i> Admin Details
+            </h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>First Name</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}<p style="color:red;font-size:0.8rem;">{{ form.first_name.errors.0 }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}<p style="color:red;font-size:0.8rem;">{{ form.last_name.errors.0 }}</p>{% endif %}
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}<p style="color:red;font-size:0.8rem;">{{ form.username.errors.0 }}</p>{% endif %}
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Email</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<p style="color:red;font-size:0.8rem;">{{ form.email.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn-submit" style="flex: 1;">
+                <i class="fas fa-save" style="margin-right: 0.5rem;"></i> Save Changes
+            </button>
+            <a href="{% url 'admin_dashboard' %}" class="btn-submit"
+               style="flex: 0.4; text-align: center; text-decoration: none; background: #888;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    input, select {
+        width: 100%; padding: 0.75rem 1rem;
+        border: 1px solid #e0e0e0; border-radius: 10px;
+        font-family: inherit; font-size: 0.95rem;
+        background: #fafafa; box-sizing: border-box;
+        transition: border-color 0.2s;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--dark-blue); background: #fff; }
+    label { font-weight: 600; font-size: 0.9rem; color: #444; display: block; margin-bottom: 0.4rem; }
+    .form-group { margin-bottom: 0; }
+</style>
+{% endblock %}

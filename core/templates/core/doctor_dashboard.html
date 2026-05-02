@@ -1,0 +1,207 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Doctor Dashboard - Serenity Care{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2 style="color: var(--dark-blue);">Doctor Dashboard</h2>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'doctor_edit_profile' %}" class="btn-login" style="text-decoration: none;">
+            <i class="fas fa-user-md" style="margin-right: 0.5rem;"></i> Profile
+        </a>
+        <a href="{% url 'manage_appointments' %}" class="btn-register" style="text-decoration: none;">View All Appointments</a>
+    </div>
+</div>
+
+<!-- Hidden delete form -->
+<form id="deletePatientForm" method="post" action="" style="display:none;">
+    {% csrf_token %}
+</form>
+
+<!-- ALL PATIENTS Table -->
+<div class="card">
+    <h3>ALL PATIENTS</h3>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid var(--soft-green);">
+                    <th style="padding: 1rem; width: 25%;">Patient Name</th>
+                    <th style="padding: 1rem; width: 18%;">Category</th>
+                    <th style="padding: 1rem; width: 12%;">Place</th>
+                    <th style="padding: 1rem; width: 45%; text-align: center;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in all_patients %}
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 1rem; font-weight: 600;">{{ patient.get_full_name }}</td>
+                        <td style="padding: 1rem;">
+                            <span style="background: #e3f2fd; color: #1565c0; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.85rem; font-weight: 600; white-space: nowrap;">{{ patient.patient_profile.category }}</span>
+                        </td>
+                        <td style="padding: 1rem;">{{ patient.patient_profile.place }}</td>
+                        <td style="padding: 1rem; text-align: center;">
+                            <div style="display: inline-flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; justify-content: center;">
+                                <a href="{% url 'add_medical_record' patient.id %}"
+                                   style="display:inline-block; font-size: 0.8rem; padding: 0.35rem 0.7rem; background: var(--dark-blue); color: white; border-radius: 25px; text-decoration: none; font-weight: 600; white-space: nowrap;">
+                                    Update Record
+                                </a>
+                                <a href="{% url 'update_patient_profile' patient.id %}"
+                                   style="display:inline-block; font-size: 0.8rem; padding: 0.35rem 0.7rem; background: #2e7d32; color: white; border-radius: 25px; text-decoration: none; font-weight: 600; white-space: nowrap;">
+                                    Update Profile
+                                </a>
+                                <button type="button"
+                                   data-url="{% url 'delete_patient' patient.id %}"
+                                   data-name="{{ patient.get_full_name|escapejs }}"
+                                   class="delete-btn"
+                                   style="display:inline-block; font-size: 0.8rem; padding: 0.35rem 0.7rem; background: #f44336; color: white; border: none; border-radius: 25px; cursor: pointer; font-weight: 600; white-space: nowrap;">
+                                    Delete Patient
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" style="padding: 1rem; text-align: center; color: #999;">No patients registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Mini Analytics Section -->
+<div style="margin-top: 2rem;">
+    <h3 style="color: var(--dark-blue); margin-bottom: 1rem;">
+        <i class="fas fa-chart-line" style="margin-right: 0.5rem;"></i> Mini Analytics
+    </h3>
+
+    <!-- Quick stat badges -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="card" style="background: var(--calm-blue); text-align: center; padding: 1.2rem;">
+            <p style="color: #666; font-size: 0.85rem;">Appointments Today</p>
+            <p style="font-size: 2rem; font-weight: 700; color: var(--dark-blue);">{{ todays_appt_count }}</p>
+        </div>
+        <div class="card" style="background: var(--soft-green); text-align: center; padding: 1.2rem;">
+            <p style="color: #666; font-size: 0.85rem;">Total Patients Handled</p>
+            <p style="font-size: 2rem; font-weight: 700; color: #2e7d32;">{{ total_patients }}</p>
+        </div>
+    </div>
+
+    <!-- Charts side by side -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+        <div class="card">
+            <h4 style="margin-bottom: 1rem; color: #333;">Patients Handled — Last 7 Days</h4>
+            <div style="height: 250px;">
+                <canvas id="patientsChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <h4 style="margin-bottom: 1rem; color: #333;">Appointments — Last 7 Days</h4>
+            <div style="height: 250px;">
+                <canvas id="appointmentsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Summary and Schedule -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+    <div class="card" style="background: var(--soft-green);">
+        <h3>Today's Summary</h3>
+        <div style="display: flex; gap: 2rem; margin-top: 1.5rem;">
+            <div>
+                <p style="color: #666;">Appointments Today</p>
+                <p style="font-size: 1.5rem; font-weight: 600;">{{ todays_appointments.count }}</p>
+            </div>
+            <div>
+                <p style="color: #666;">Total Patients Handled</p>
+                <p style="font-size: 1.5rem; font-weight: 600;">{{ total_patients }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>Today's Schedule</h3>
+        {% if todays_appointments %}
+            <ul style="list-style: none; margin-top: 1rem;">
+                {% for appt in todays_appointments %}
+                    <li style="padding: 0.8rem; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                        <span>
+                            <strong>{{ appt.time_slot }}</strong> - {{ appt.patient.get_full_name }}
+                        </span>
+                        <a href="{% url 'add_medical_record' appt.patient.id %}" class="btn-register" style="text-decoration: none; font-size: 0.85rem; padding: 0.4rem 1rem;">Update Records</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p style="margin-top: 1rem; color: #999;">No appointments scheduled for today.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Delete button handler
+    document.querySelectorAll('.delete-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var url = this.getAttribute('data-url');
+            var name = this.getAttribute('data-name');
+            if (window.confirm('Are you sure you want to permanently delete "' + name + '" and all their medical history? This cannot be undone.')) {
+                var form = document.getElementById('deletePatientForm');
+                form.setAttribute('action', url);
+                form.submit();
+            }
+        });
+    });
+
+    // Chart data from Django
+    const labels = {{ chart_labels|safe }};
+    const patientData = {{ chart_patients|safe }};
+    const appointmentData = {{ chart_appointments|safe }};
+
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+    };
+
+    // Patients Handled Chart (Line)
+    new Chart(document.getElementById('patientsChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Patients Handled',
+                data: patientData,
+                borderColor: '#1565c0',
+                backgroundColor: 'rgba(21, 101, 192, 0.12)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: '#1565c0'
+            }]
+        },
+        options: commonOptions
+    });
+
+    // Appointments Chart (Bar)
+    new Chart(document.getElementById('appointmentsChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Appointments',
+                data: appointmentData,
+                backgroundColor: 'rgba(76, 175, 80, 0.7)',
+                borderColor: '#2e7d32',
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: commonOptions
+    });
+</script>
+
+{% endblock %}

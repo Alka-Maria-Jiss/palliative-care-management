@@ -1,0 +1,112 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Patient Registration - Serenity Care{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-container {
+        max-width: 900px;
+        margin: 3rem auto;
+        background: var(--white);
+        padding: 3rem;
+        border-radius: 30px;
+        box-shadow: var(--shadow);
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+    
+    .full-width { grid-column: span 2; }
+    
+    @media (max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .full-width { grid-column: span 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <h2 style="text-align: center; margin-bottom: 2rem; color: var(--dark-blue);">Patient Registration</h2>
+    <form method="post">
+        {% csrf_token %}
+        
+        <h3 style="margin-bottom: 1rem; border-bottom: 2px solid var(--soft-green); padding-bottom: 0.5rem; color: #555;">Account Information</h3>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>First Name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}<small style="color: red;">{{ form.first_name.errors }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Last Name</label>
+                {{ form.last_name }}
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                {{ form.username }}
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                {{ form.password }}
+            </div>
+            <div class="form-group full-width">
+                <label>Email (must be @gmail.com)</label>
+                {{ form.email }}
+                {% if form.email.errors %}<small style="color: red;">{{ form.email.errors }}</small>{% endif %}
+            </div>
+        </div>
+        
+        <h3 style="margin: 2rem 0 1rem; border-bottom: 2px solid var(--soft-green); padding-bottom: 0.5rem; color: #555;">Personal Details</h3>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Date of Birth</label>
+                {{ form.dob }}
+                {% if form.dob.errors %}<small style="color: red;">{{ form.dob.errors }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Gender</label>
+                {{ form.gender }}
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}<small style="color: red;">{{ form.phone.errors }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+                <label>Emergency Contact</label>
+                {{ form.emergency_contact }}
+            </div>
+            <div class="form-group">
+                <label>House Name</label>
+                {{ form.house_name }}
+            </div>
+            <div class="form-group">
+                <label>Place</label>
+                {{ form.place }}
+            </div>
+            <div class="form-group">
+                <label>Panchayath</label>
+                {{ form.panchayath }}
+            </div>
+            <div class="form-group">
+                <label>Ward Number</label>
+                {{ form.ward_number }}
+            </div>
+            <div class="form-group">
+                <label>Pincode</label>
+                {{ form.pincode }}
+            </div>
+            <div class="form-group">
+                <label>Patient Category</label>
+                {{ form.category }}
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-submit" style="margin-top: 2rem;">Register Account</button>
+    </form>
+</div>
+{% endblock %}

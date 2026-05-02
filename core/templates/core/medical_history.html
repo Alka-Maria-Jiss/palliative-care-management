@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Medical History - Serenity Care{% endblock %}
+
+{% block content %}
+<h2 style="color: var(--dark-blue); margin-bottom: 2rem;">Medical History</h2>
+
+{% for record in records %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <div>
+                <h3 style="color: var(--dark-blue);">{{ record.diagnosis }}</h3>
+                <p style="color: #666; font-size: 0.9rem;">Updated on {{ record.updated_at|date:"F j, Y" }} by Dr. {{ record.updated_by.get_full_name }}</p>
+            </div>
+            <a href="{% url 'generate_prescription' record.id %}" class="btn-login" style="text-decoration: none; font-size: 0.9rem;">
+                <i class="fas fa-file-pdf"></i> Download PDF
+            </a>
+        </div>
+        <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 15px; border-left: 4px solid var(--soft-green);">
+            <p style="white-space: pre-line;">{{ record.notes }}</p>
+        </div>
+    </div>
+{% empty %}
+    <div class="card" style="text-align: center;">
+        <p style="color: #999;">No medical records found in your history.</p>
+    </div>
+{% endfor %}
+{% endblock %}

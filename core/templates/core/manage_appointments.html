@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Manage Appointments - Serenity Care{% endblock %}
+
+{% block content %}
+<h2 style="color: var(--dark-blue); margin-bottom: 2rem;">Manage Appointments</h2>
+
+<div class="card">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; border-bottom: 2px solid var(--soft-green);">
+                <th style="padding: 1rem;">Patient</th>
+                <th style="padding: 1rem;">Date & Time</th>
+                <th style="padding: 1rem;">Category</th>
+                <th style="padding: 1rem;">Status</th>
+                <th style="padding: 1rem;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appt in appointments %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 1rem;">
+                        <strong>{{ appt.patient.get_full_name }}</strong><br>
+                        <small style="color: #666;">{{ appt.patient.patient_profile.phone }}</small>
+                    </td>
+                    <td style="padding: 1rem;">{{ appt.appointment_date|date:"M j, Y" }}<br><small style="color: #666;">{{ appt.time_slot }}</small></td>
+                    <td style="padding: 1rem;">{{ appt.patient.patient_profile.category }}</td>
+                    <td style="padding: 1rem;">
+                        <span class="badge badge-{{ appt.status|lower }}">{{ appt.status }}</span>
+                    </td>
+                    <td style="padding: 1rem;">
+                        {% if appt.status == 'Pending' %}
+                            <a href="{% url 'update_appointment_status' appt.pk 'Approved' %}" style="color: #2e7d32; margin-right: 1rem;"><i class="fas fa-check"></i> Approve</a>
+                            <a href="{% url 'update_appointment_status' appt.pk 'Rejected' %}" style="color: #c62828;"><i class="fas fa-times"></i> Reject</a>
+                        {% else %}
+                            <a href="{% url 'add_medical_record' appt.patient.id %}" style="color: var(--dark-blue);"><i class="fas fa-edit"></i> Update Records</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" style="padding: 1rem; text-align: center; color: #999;">No appointments assigned.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

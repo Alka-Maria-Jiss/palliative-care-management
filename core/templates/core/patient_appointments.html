@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+
+{% block title %}My Appointments - Serenity Care{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2 style="color: var(--dark-blue);">My Appointments</h2>
+    <a href="{% url 'book_appointment' %}" class="btn-register" style="text-decoration: none;">Book New</a>
+</div>
+
+<div class="card">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="text-align: left; border-bottom: 2px solid var(--soft-green);">
+                <th style="padding: 1rem;">Date & Time</th>
+                <th style="padding: 1rem;">Doctor</th>
+                <th style="padding: 1rem;">Status</th>
+                <th style="padding: 1rem;">Created At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appt in appointments %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 1rem;">{{ appt.appointment_date|date:"F j, Y" }}<br><small style="color: #666;">{{ appt.time_slot }}</small></td>
+                    <td style="padding: 1rem;">Dr. {{ appt.doctor.get_full_name }}</td>
+                    <td style="padding: 1rem;">
+                        <span class="badge badge-{{ appt.status|lower }}">{{ appt.status }}</span>
+                    </td>
+                    <td style="padding: 1rem;">{{ appt.created_at|date }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" style="padding: 1rem; text-align: center; color: #999;">No appointments found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

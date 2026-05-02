@@ -1,0 +1,171 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Admin Dashboard - Serenity Care{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2 style="color: var(--dark-blue);">Admin Dashboard</h2>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'admin_edit_profile' %}" class="btn-login" style="text-decoration: none;">
+            <i class="fas fa-user-shield" style="margin-right: 0.5rem;"></i> Profile
+        </a>
+        <a href="{% url 'manage_doctors' %}" class="btn-register" style="text-decoration: none;">Manage Doctors</a>
+        <a href="{% url 'export_patients' %}" class="btn-login" style="text-decoration: none;">Export Patient Data (CSV)</a>
+    </div>
+</div>
+
+<!-- Quick Stats Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+    <div class="card" style="background: var(--calm-blue); text-align: center;">
+        <i class="fas fa-users" style="font-size: 2.5rem; color: var(--dark-blue); margin-bottom: 1rem;"></i>
+        <h3>Total Patients</h3>
+        <p style="font-size: 2rem; font-weight: 600; color: var(--dark-blue);">{{ total_patients }}</p>
+    </div>
+    <div class="card" style="background: var(--soft-green); text-align: center;">
+        <i class="fas fa-user-md" style="font-size: 2.5rem; color: #2e7d32; margin-bottom: 1rem;"></i>
+        <h3>Total Doctors</h3>
+        <p style="font-size: 2rem; font-weight: 600; color: #2e7d32;">{{ total_doctors }}</p>
+    </div>
+    <div class="card" style="background: var(--light-peach); text-align: center;">
+        <i class="fas fa-clock" style="font-size: 2.5rem; color: #e65100; margin-bottom: 1rem;"></i>
+        <h3>Pending Appointments</h3>
+        <p style="font-size: 2rem; font-weight: 600; color: #e65100;">{{ pending_appointments }}</p>
+    </div>
+</div>
+
+<!-- Analytics Charts Section -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 2rem; margin-top: 2rem;">
+    <!-- Chart 1: Line Chart -->
+    <div class="card">
+        <h3>Patient Registration Trend (Last 7 Days)</h3>
+        <div style="height: 300px; margin-top: 1rem;">
+            <canvas id="registrationChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Chart 2: Bar Chart -->
+    <div class="card">
+        <h3>Appointments Overview (Last 7 Days)</h3>
+        <div style="height: 300px; margin-top: 1rem;">
+            <canvas id="appointmentsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
+    <!-- Chart 3: Pie Chart -->
+    <div class="card" style="max-width: 500px; margin: 0 auto; width: 100%;">
+        <h3>Appointment Status Distribution (All Time)</h3>
+        <div style="height: 300px; margin-top: 1rem;">
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Instructions / Recent Activities -->
+    <div class="card">
+        <h3>System Insights</h3>
+        <p style="color: #666; margin-top: 1rem;">The analytics above are generated in real-time based on the current database state.</p>
+        <ul style="list-style: none; margin-top: 1.5rem;">
+            <li style="margin-bottom: 1rem; color: #555;">
+                <i class="fas fa-info-circle" style="color: var(--dark-blue); margin-right: 0.5rem;"></i>
+                <strong>Trends:</strong> Monitor how quickly your patient base is growing day by day.
+            </li>
+            <li style="margin-bottom: 1rem; color: #555;">
+                <i class="fas fa-info-circle" style="color: var(--dark-blue); margin-right: 0.5rem;"></i>
+                <strong>Workload:</strong> Check if doctors are able to approve appointments efficiently.
+            </li>
+            <li style="margin-bottom: 1rem; color: #555;">
+                <i class="fas fa-info-circle" style="color: var(--dark-blue); margin-right: 0.5rem;"></i>
+                <strong>Quality:</strong> A high percentage of rejected appointments might indicate a scheduling conflict.
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    };
+
+    // Data passed from Django context
+    const labels = {{ labels|safe }};
+    const regCounts = {{ reg_counts|safe }};
+    const apptApproved = {{ appt_approved|safe }};
+    const apptPending = {{ appt_pending|safe }};
+    const apptRejected = {{ appt_rejected|safe }};
+    const pieData = {{ pie_data|safe }};
+
+    // 1. Patient Registration Trend (Line Chart)
+    const regCtx = document.getElementById('registrationChart').getContext('2d');
+    new Chart(regCtx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'New Patients',
+                data: regCounts,
+                borderColor: '#1565c0',
+                backgroundColor: 'rgba(21, 101, 192, 0.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5
+            }]
+        },
+        options: commonOptions
+    });
+
+    // 2. Appointments Overview (Bar Chart)
+    const apptCtx = document.getElementById('appointmentsChart').getContext('2d');
+    new Chart(apptCtx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Approved',
+                    data: apptApproved,
+                    backgroundColor: '#4caf50'
+                },
+                {
+                    label: 'Pending',
+                    data: apptPending,
+                    backgroundColor: '#fbc02d'
+                },
+                {
+                    label: 'Rejected',
+                    data: apptRejected,
+                    backgroundColor: '#f44336'
+                }
+            ]
+        },
+        options: {
+            ...commonOptions,
+            scales: {
+                y: { beginAtZero: true, stacked: false }
+            }
+        }
+    });
+
+    // 3. Appointment Status Distribution (Pie Chart)
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Approved', 'Pending', 'Rejected'],
+            datasets: [{
+                data: pieData,
+                backgroundColor: ['#4caf50', '#fbc02d', '#f44336'],
+                borderWidth: 0
+            }]
+        },
+        options: commonOptions
+    });
+</script>
+{% endblock %}
